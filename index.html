@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" data-contrast="standard" data-text-size="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConnectX — Communication Without Barriers</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main communication area</a>
+
+  <!-- Header: Brand Identity, Device Status, Accessibility Controls -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="10" fill="currentColor" class="logo-bg" />
+            <path d="M10 14C10 11.7909 11.7909 10 14 10H22C24.2091 10 26 11.7909 26 14V18C26 20.2091 24.2091 22 22 22H16L11 26V22.5C10.38 21.8 10 20.9 10 19.8V14Z" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M14.5 16H21.5M18 13.5V18.5" stroke="#5EEAD4" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">ConnectX</h1>
+          <p class="brand-subtitle">Communication Without Barriers</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="status-group" aria-label="Device connection status">
+          <div id="camera-status-badge" class="status-badge status-off" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Camera: <strong>Off</strong></span>
+          </div>
+          <div id="mic-status-badge" class="status-badge status-off" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Mic: <strong>Off</strong></span>
+          </div>
+        </div>
+
+        <div class="a11y-controls" aria-label="Accessibility settings">
+          <button
+            id="toggle-contrast-btn"
+            type="button"
+            class="btn btn-secondary btn-compact"
+            aria-pressed="false"
+          >
+            High Contrast: Off
+          </button>
+          <button
+            id="toggle-text-size-btn"
+            type="button"
+            class="btn btn-secondary btn-compact"
+            aria-pressed="false"
+          >
+            Large Text: Off
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Navigation -->
+  <nav class="mode-nav" aria-label="Communication modes">
+    <div class="tablist" role="tablist">
+      <button
+        id="tab-isl"
+        class="tab-btn is-active"
+        type="button"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-isl"
+        tabindex="0"
+      >
+        <span class="tab-kicker">Mode A</span>
+        <span class="tab-label">Sign to Speech</span>
+        <span class="tab-hint">MediaPipe hand tracking, demo gestures, quick phrases &amp; typed voice</span>
+      </button>
+
+      <button
+        id="tab-speech"
+        class="tab-btn"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-speech"
+        tabindex="-1"
+      >
+        <span class="tab-kicker">Mode B</span>
+        <span class="tab-label">Speech to Text</span>
+        <span class="tab-hint">Live microphone captions with typed reply fallback</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main id="main-content" class="main-container">
+    <!-- MODE A: SIGN TO SPEECH -->
+    <section
+      id="panel-isl"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-isl"
+    >
+      <!-- Honest Prototype Disclosure -->
+      <div class="notice-banner" role="note">
+        <strong>Transparency &amp; Scope:</strong>
+        Authentic camera-based ISL sentence translation is <strong>not active</strong> (real ISL requires dynamic multi-frame body, hand, and facial cues).
+        Live camera tracking uses <strong>MediaPipe Hands</strong> with an optional <strong>Demo Gesture Mode</strong> (10 simplified static hand shortcuts),
+        paired with a verified <strong>ISL Reference Library</strong>, <strong>Quick Expressions</strong>, and <strong>Type &amp; Speak</strong> for reliable communication.
+      </div>
+
+      <div class="dashboard-split">
+        <!-- Primary Camera & Recognition Card -->
+        <div class="card card-camera">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Live Camera &amp; Hand Tracking</h2>
+              <p id="isl-camera-state-text" class="inline-state">Camera is off</p>
+            </div>
+            <label class="toggle-pill" for="demo-mode-toggle">
+              <input id="demo-mode-toggle" type="checkbox" checked />
+              <span>Demo Shortcuts (Not Real ISL)</span>
+            </label>
+          </div>
+
+          <div class="camera-stage" aria-label="Webcam preview and hand landmark overlay">
+            <video id="webcam-video" class="camera-feed" playsinline muted></video>
+            <canvas id="hand-canvas" class="hand-overlay"></canvas>
+            <div class="stage-overlay-pill" aria-live="polite">
+              <span id="hand-tracking-pill">Hand Tracking: Off</span>
+            </div>
+            <div id="camera-placeholder" class="camera-placeholder">
+              <p class="placeholder-title">Camera Preview Off</p>
+              <p class="muted-text">
+                Press <strong>Start Camera</strong> to enable local MediaPipe hand tracking. Video stays on your device and is never saved or uploaded.
+              </p>
+            </div>
+          </div>
+
+          <p id="camera-feedback" class="feedback-msg" role="status" aria-live="polite" hidden></p>
+
+          <div class="button-row">
+            <button id="start-camera-btn" type="button" class="btn btn-primary">
+              Start Camera
+            </button>
+            <button id="stop-camera-btn" type="button" class="btn btn-danger" disabled>
+              Stop Camera
+            </button>
+          </div>
+
+          <!-- Prominent Recognition Readout & Meaningful Confidence Indicator -->
+          <div class="recognition-readout" aria-live="polite">
+            <div class="readout-top">
+              <span class="readout-label">Recognized Output</span>
+              <span id="recognition-mode-badge" class="badge-subtle">Demo Mode Active</span>
+            </div>
+            <p id="detected-sign-label" class="recognized-text">Camera off</p>
+
+            <div id="confidence-panel" class="confidence-panel" hidden>
+              <div class="confidence-header">
+                <span>Hand Landmark Confidence</span>
+                <strong id="confidence-value">--</strong>
+              </div>
+              <div class="progress-track" aria-hidden="true">
+                <div id="confidence-meter-bar" class="progress-fill confidence-fill"></div>
+              </div>
+            </div>
+
+            <div class="hold-section">
+              <div class="confidence-header">
+                <span>Hold-to-Add Progress</span>
+                <span id="hold-status-text">Idle</span>
+              </div>
+              <div class="progress-track" aria-hidden="true">
+                <div id="hold-progress-bar" class="progress-fill"></div>
+              </div>
+            </div>
+
+            <p id="detection-helper-text" class="helper-text">
+              When Demo Shortcuts are enabled, hold a clear pose steadily for ~0.9s. Low-confidence or unrecognized poses are safely ignored.
+            </p>
+          </div>
+        </div>
+
+        <!-- Secondary Column: Manual Phrases & Text-to-Speech -->
+        <div class="card card-voice">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Voice &amp; Manual Output</h2>
+              <p class="inline-state">Reliable fallback &amp; typed speech</p>
+            </div>
+            <span class="badge-teal">Browser TTS</span>
+          </div>
+
+          <div class="subsection">
+            <h3 class="subsection-title">Quick Expressions (1-Tap to Speak)</h3>
+            <div id="quick-phrases-grid" class="quick-phrases-grid" role="group" aria-label="Common expressions">
+              <button type="button" class="btn btn-phrase" data-phrase="Hello">Hello</button>
+              <button type="button" class="btn btn-phrase" data-phrase="Yes">Yes</button>
+              <button type="button" class="btn btn-phrase" data-phrase="No">No</button>
+              <button type="button" class="btn btn-phrase" data-phrase="Thank You">Thank You</button>
+              <button type="button" class="btn btn-phrase" data-phrase="Help">Help</button>
+              <button type="button" class="btn btn-phrase" data-phrase="Stop">Stop</button>
+              <button type="button" class="btn btn-phrase" data-phrase="Please">Please</button>
+              <button type="button" class="btn btn-phrase" data-phrase="Sorry">Sorry</button>
+              <button type="button" class="btn btn-phrase" data-phrase="How are you">How are you</button>
+              <button type="button" class="btn btn-phrase" data-phrase="Goodbye">Goodbye</button>
+            </div>
+          </div>
+
+          <div class="subsection">
+            <label for="signer-message-input" class="field-label">
+              Type or Edit Message (Text-to-Speech)
+            </label>
+            <textarea
+              id="signer-message-input"
+              class="text-input"
+              rows="4"
+              maxlength="500"
+              placeholder="Type a message or hold a demo gesture..."
+            ></textarea>
+
+            <div class="button-row">
+              <button id="speak-message-btn" type="button" class="btn btn-accent-green">
+                Speak &amp; Send
+              </button>
+              <button id="stop-speech-btn" type="button" class="btn btn-secondary">
+                Stop Voice
+              </button>
+              <button id="clear-signer-input-btn" type="button" class="btn btn-secondary">
+                Clear
+              </button>
+            </div>
+            <p id="tts-status-text" class="feedback-msg" role="status" aria-live="polite">
+              Voice output ready. Press Ctrl + Enter to speak quickly.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Demo Shortcut Reference (Strictly Separated from Verified ISL) -->
+      <section class="card" aria-label="Demo hand-pose shortcuts">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Demo Mode Gesture Shortcuts</h2>
+            <p class="helper-text">
+              Simplified static hand poses for testing camera tracking only. Click any shortcut to insert its phrase.
+            </p>
+          </div>
+          <span class="badge-demo">Demo Shortcuts — Not Real ISL</span>
+        </div>
+        <div id="gesture-guide-grid" class="guide-grid"></div>
+      </section>
+
+      <!-- Separate Verified ISL Reference Library -->
+      <section id="isl-reference-section" class="card" aria-label="ISL Reference Library">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">ISL Reference Library</h2>
+            <p class="helper-text">
+              Verified meanings, authentic ISL context, clear support status, and official Indian Sign Language video portals.
+            </p>
+          </div>
+          <span class="badge-teal">Verified Resources</span>
+        </div>
+
+        <!-- Official Institutional Links -->
+        <div id="official-isl-links" class="official-links-bar" aria-label="Official ISL dictionary resources"></div>
+
+        <!-- Search & Category Filter Controls -->
+        <div class="library-controls">
+          <div class="library-search-wrap">
+            <label for="isl-search-input" class="sr-only">Search ISL reference phrases</label>
+            <input
+              id="isl-search-input"
+              type="search"
+              class="text-input"
+              placeholder="Search phrase or meaning (e.g., Hello, Help, Courtesy)..."
+            />
+          </div>
+          <div id="isl-filter-group" class="filter-chips" role="group" aria-label="Filter reference signs by category">
+            <button type="button" class="btn btn-chip is-selected" data-category="All">All</button>
+            <button type="button" class="btn btn-chip" data-category="Greeting">Greeting</button>
+            <button type="button" class="btn btn-chip" data-category="Courtesy">Courtesy</button>
+            <button type="button" class="btn btn-chip" data-category="Response">Response</button>
+            <button type="button" class="btn btn-chip" data-category="Urgent">Urgent</button>
+          </div>
+        </div>
+
+        <div id="isl-reference-grid" class="reference-grid"></div>
+      </section>
+    </section>
+
+    <!-- MODE B: SPEECH TO TEXT -->
+    <section
+      id="panel-speech"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-speech"
+      hidden
+    >
+      <div class="card speech-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Live Speech to Text</h2>
+            <p id="speech-mic-state-text" class="inline-state">Microphone is off</p>
+          </div>
+          <span class="badge-teal">Web Speech API</span>
+        </div>
+
+        <div id="speech-support-notice" class="notice-banner" role="note" hidden></div>
+
+        <div class="mic-workspace">
+          <div class="mic-controls-bar">
+            <button id="start-mic-btn" type="button" class="btn btn-accent-green">
+              Start Listening
+            </button>
+            <button id="stop-mic-btn" type="button" class="btn btn-danger" disabled>
+              Stop Listening
+            </button>
+            <button id="save-speech-btn" type="button" class="btn btn-primary" disabled>
+              Send to Conversation
+            </button>
+            <button id="clear-speech-btn" type="button" class="btn btn-secondary" disabled>
+              Clear Captions
+            </button>
+          </div>
+
+          <p id="mic-feedback" class="feedback-msg" role="status" aria-live="polite" hidden></p>
+
+          <!-- Large Live Transcription Area -->
+          <div class="caption-box" role="region" aria-label="Live spoken transcription" aria-live="polite">
+            <p id="live-caption-output" class="live-caption-text">
+              Captions will appear here when listening starts...
+            </p>
+          </div>
+        </div>
+
+        <!-- Typed Fallback -->
+        <div class="subsection fallback-box">
+          <label for="speaker-fallback-input" class="field-label">
+            Typed Reply Fallback (when microphone or Speech API is unavailable)
+          </label>
+          <form id="speaker-fallback-form" class="inline-form" novalidate>
+            <input
+              id="speaker-fallback-input"
+              type="text"
+              class="text-input"
+              maxlength="500"
+              placeholder="Speaker can type a reply here..."
+            />
+            <button id="send-speaker-text-btn" type="submit" class="btn btn-primary">
+              Send Reply
+            </button>
+          </form>
+          <p id="speaker-fallback-feedback" class="feedback-msg" role="status" aria-live="polite" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHARED CHAT-STYLE CONVERSATION HISTORY -->
+    <section class="card log-card" aria-label="Shared conversation history">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Conversation History</h2>
+          <div class="legend-row">
+            <span class="legend-chip legend-outgoing">Signer / Voice Out</span>
+            <span class="legend-chip legend-incoming">Speaker / Speech-to-Text</span>
+          </div>
+        </div>
+        <button id="clear-log-btn" type="button" class="btn btn-secondary btn-compact">
+          Clear History
+        </button>
+      </div>
+      <div id="conversation-log" class="conversation-log" aria-live="polite">
+        <p class="empty-log-text">
+          No messages yet. Speak, tap a phrase, type a message, or use Demo Mode to begin a conversation.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Free MediaPipe Hands Browser Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4/hands.js" crossorigin="anonymous"></script>
+
+  <!-- ConnectX Application Modules -->
+  <script src="js/app.js"></script>
+  <script src="js/signs-data.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/sign-detector.js"></script>
+</body>
+</html>
